@@ -3,7 +3,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "kb-bnm-wakalah",
     name: "Wakalah (Shariah Requirements and Optional Practices) - BNM",
-    pdfUrl: "https://www.bnm.gov.my/documents/20124/963937/ed_cp_wakalah.pdf",
+    pdfUrl: "https://www.bnm.gov.my/documents/20124/761700/07_Wakalah.pdf/f23a2fb3-e269-dc04-31f0-8b97a0e53cad?t=1579764423156",
     content: `DOKUMEN: Wakalah (Shariah Requirements and Optional Practices) Exposure Draft - Bank Negara Malaysia. Tarikh: 6 Disember 2013.
     DEFINISI: Wakalah merujuk kepada kontrak di mana satu pihak (muwakkil) memberi kuasa kepada pihak lain sebagai ejennya (wakil) untuk melaksanakan tugas tertentu.
     SIFAT: Kontrak berasaskan amanah (aqd al-amanah). Ejen bertindak sebagai pemegang amanah (amin).
@@ -13,7 +13,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "kb-bnm-tawarruq",
     name: "Tawarruq (Shariah Requirements and Optional Practices) - BNM",
-    pdfUrl: "https://www.bnm.gov.my/documents/20124/963937/PD_Tawarruq_2015.pdf",
+    pdfUrl: "https://www.bnm.gov.my/documents/20124/761700/13_Tawarruq.pdf/bf17ed5a-1507-bdda-f925-5c2c47f570a5?t=1579764420031",
     content: `DOKUMEN: Tawarruq (Shariah Requirements and Optional Practices) Exposure Draft - BNM. Tarikh: 6 Disember 2013.
     DEFINISI: Tawarruq merujuk kepada aturan yang melibatkan penjualan aset kepada pembeli secara tangguh dan penjualan semula aset tersebut kepada pihak ketiga secara tunai untuk mendapatkan kecairan.
     SIFAT: Setiap kontrak jualan dalam tawarruq adalah mengikat. Tujuan utama adalah untuk mendapatkan tunai. Melibatkan pemindahan hak milik aset dari penjual ke pembeli.
@@ -22,7 +22,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "kb-bnm-mudarabah",
     name: "Concept Paper - Mudarabah (BNM)",
-    pdfUrl: "https://www.bnm.gov.my/documents/20124/963937/ed_cp_mudarabah.pdf",
+    pdfUrl: "https://www.bnm.gov.my/documents/20124/761700/20131220_S_G_0007.pdf",
     content: `DOKUMEN: Concept Paper – Shariah Requirements, Optional Practices and Operational Requirements of Mudarabah. Tarikh: 20 Disember 2013.
     DEFINISI: Kontrak antara pembekal modal (rabbul mal) dan pengusaha (mudarib). Keuntungan dikongsi mengikut PSR (Profit Sharing Ratio). Kerugian kewangan ditanggung oleh rabbul mal kecuali jika disebabkan salah laku/kecuaian mudarib.
     PENGURUSAN: Mudarib mempunyai hak mengurus pengembaraan mudarabah. Rabbul mal tidak boleh campur tangan dalam pengurusan harian tetapi berhak mendapat maklumat.
@@ -31,7 +31,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "kb-bursa-sas",
     name: "Rules of Bursa Suq Al-Sila'",
-    pdfUrl: "https://www.bursamalaysia.com/sites/5bb0ed311e938927420e6e76/content_type/product_and_service/product_suq_al_sila/Suq_Al_Sila_Rules.pdf",
+    pdfUrl: "https://www.bursamalaysia.com/sites/5d809dcf39fba22790cad230/assets/653a3ae039fba234ba8a1bd9/Consolidated_Rules_of_Bursa_Suq_Al-Sila_.pdf",
     content: `DOKUMEN: RULES OF BURSA SUQ AL-SILA’. Kemaskini: 27 Sept 2023.
     TUJUAN: Mengawal selia pasaran komoditi untuk transaksi kewangan Islam (Tawarruq/Murabahah).
     PESERTA: CEP (Commodity Executing Participant), CTP (Commodity Trading Participant), CSP (Commodity Supplying Participant).
@@ -40,7 +40,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "kb-sc-digital-assets",
     name: "Guidelines on Digital Assets - SC Malaysia",
-    pdfUrl: "https://www.sc.com.my/api/document-ms/download.ashx?id=5f1f9b3a-0e6d-4e9b-9d4a-3a1b1b1b1b1b",
+    pdfUrl: "https://www.sc.com.my/api/documentms/download.ashx?id=ae96213d-e71b-4682-8ac6-127a6da558ea",
     content: `DOKUMEN: GUIDELINES ON DIGITAL ASSETS - Suruhanjaya Sekuriti Malaysia. Versi: SC-GL/1-2020 (R3-2024).
     SKOP: Mengawal selia pengumpulan dana melalui penawaran token digital (IEO), operasi platform IEO, dan jagaan aset digital (custodian).
     ISSUER: Mesti syarikat pemerbadanan Malaysia atau LLP. Modal berbayar minimum RM500,000.
@@ -49,7 +49,7 @@ export const KNOWLEDGE_BASE = [
   {
     id: "kb-aaoifi-tawarruq",
     name: "AAOIFI Shari'ah Standard No. (30): Monetization (Tawarruq)",
-    pdfUrl: "https://aaoifi.com/sharia-standards-sample/", // Sample link
+    pdfUrl: "https://aaoifi.com/ss-30-monetization-tawarruq/?lang=en",
     content: `DOKUMEN: AAOIFI Shari’ah Standard No. (30): Monetization (Tawarruq). Tarikh: Nov 2006.
     DEFINISI: Proses membeli komoditi secara tangguh dan menjualnya kepada pihak ketiga secara tunai untuk mendapatkan kecairan.
     PERBEZAAN: Berbeza dengan Bay' al-'Inah (jual balik kepada penjual asal pada harga lebih rendah) yang dilarang.

@@ -3,6 +3,7 @@ import { PDFDocument, DocCategory, RemoteSource, ThemeMode } from '../types';
 
 interface SettingsViewProps {
   documents: PDFDocument[];
+  coreDocuments: PDFDocument[];
   remoteSources: RemoteSource[];
   theme: ThemeMode;
   onThemeToggle: () => void;
@@ -14,6 +15,7 @@ interface SettingsViewProps {
 
 const SettingsView: React.FC<SettingsViewProps> = ({
   documents,
+  coreDocuments,
   remoteSources,
   theme,
   onThemeToggle,
@@ -132,6 +134,41 @@ const SettingsView: React.FC<SettingsViewProps> = ({
       {isAdmin && (
         <section className="space-y-6 animate-fade-in-up">
           <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500">Urus Sumber Pengetahuan</h3>
+
+          {/* Official Documents Sync Status */}
+          <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Status Dokumen Rasmi</p>
+            <div className="space-y-3">
+              {coreDocuments.map(core => {
+                const noise = new Set(['and', 'with', 'the', 'for', 'from', 'requirements', 'practices', 'optional', 'bank', 'negara', 'malaysia', 'bnm', 'standard', 'standards']);
+                const keywords = core.name.toLowerCase().split(/[\s\-\(\),]+/).filter(k => k.length > 3 && !noise.has(k));
+                const isLinked = documents.some(doc => {
+                  const uploadedName = doc.name.toLowerCase();
+                  return keywords.some(keyword => uploadedName.includes(keyword));
+                });
+
+                return (
+                  <div key={core.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
+                    <div className="flex-1 min-w-0 mr-3">
+                      <p className="text-[11px] font-bold truncate">{core.name}</p>
+                      <p className={`text-[9px] font-medium ${isLinked ? 'text-emerald-500' : 'text-amber-500'}`}>
+                        {isLinked ? '✓ Link dengan PDF Sebenar' : '⚠ Mengguna fallback (URL/Text)'}
+                      </p>
+                    </div>
+                    {!isLinked && (
+                      <button
+                        onClick={() => fileInputRef.current?.click()}
+                        className="p-1.5 bg-indigo-100 text-indigo-600 rounded-lg hover:bg-indigo-200 transition-colors"
+                        title="Muat naik fail PDF untuk dokumen ini"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Upload Links */}
           <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>

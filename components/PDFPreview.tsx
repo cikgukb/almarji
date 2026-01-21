@@ -243,7 +243,11 @@ const PDFPreview: React.FC<PDFPreviewProps> = ({ doc, page, snippet, onClose }) 
         {error ? (
           <div className="flex flex-col items-center justify-center p-8 text-center bg-white rounded-2xl shadow-xl m-6 max-w-sm z-20 border border-slate-200">
             <h4 className="text-slate-800 font-bold mb-1">Ralat Paparan</h4>
-            <p className="text-slate-500 text-xs mb-6">{error}</p>
+            <p className="text-slate-500 text-xs mb-6">
+              {error}
+              <br /><br />
+              <span className="italic">Tip: Jika ini adalah rujukan BNM/SC yang gagal dimuat, anda boleh memuat naik fail PDF tersebut secara manual di bahagian Tetapan untuk paparan yang lebih stabil.</span>
+            </p>
             <button onClick={onClose} className="w-full px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold">Tutup</button>
           </div>
         ) : (

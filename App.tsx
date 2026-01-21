@@ -7,7 +7,7 @@ import { PDFDocument, ChatMessage, Citation, RemoteSource, ThemeMode } from './t
 import { searchPDFsStream } from './services/geminiService';
 import { KNOWLEDGE_BASE } from './knowledgeBase';
 import { getAllDocuments, saveDocument, deleteDocument } from './services/db';
-import SystemDocumentReader from './components/SystemDocumentReader';
+
 
 export type TabType = 'home' | 'settings';
 
@@ -23,7 +23,7 @@ const CORE_DOCS: PDFDocument[] = KNOWLEDGE_BASE.map(kb => ({
   name: kb.name,
   category: 'Policy',
   base64: '',
-  url: '#'
+  url: kb.pdfUrl || '#'
 }));
 
 const WELCOME_MESSAGE: ChatMessage = {
@@ -121,14 +121,25 @@ const App: React.FC = () => {
     const coreDoc = CORE_DOCS.find(d => d.id === coreDocId);
     if (!coreDoc) return undefined;
 
-    // Extract keywords from the core doc name for matching
-    const keywords = coreDoc.name.toLowerCase().split(/[\s\-\(\)]+/).filter(k => k.length > 3);
+    // Common words to ignore
+    const noise = new Set(['and', 'with', 'the', 'for', 'from', 'requirements', 'practices', 'optional', 'bank', 'negara', 'malaysia', 'bnm', 'standard', 'standards']);
 
-    // Find an uploaded PDF that contains any of these keywords
-    return documents.find(uploadedDoc => {
-      const uploadedName = uploadedDoc.name.toLowerCase();
-      return keywords.some(keyword => uploadedName.includes(keyword));
-    });
+    // Extract meaningful keywords
+    const keywords = coreDoc.name.toLowerCase()
+      .split(/[\s\-\(\),]+/)
+      .filter(k => k.length > 3 && !noise.has(k));
+
+    if (keywords.length === 0) return undefined;
+
+    // Find an uploaded PDF that contains THE MOST keywords
+    return documents
+      .map(doc => {
+        const uploadedName = doc.name.toLowerCase();
+        const score = keywords.reduce((acc, k) => acc + (uploadedName.includes(k) ? 1 : 0), 0);
+        return { doc, score };
+      })
+      .filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score)[0]?.doc;
   };
 
   const activeDoc = activeCitation ? (() => {
@@ -152,27 +163,33 @@ const App: React.FC = () => {
           <ChatInterface messages={messages} onSendMessage={handleSendMessage} isLoading={isLoading} onCitationClick={setActiveCitation} theme={theme} />
         )}
         {currentTab === 'settings' && (
-          <SettingsView documents={documents} remoteSources={remoteSources} theme={theme} onThemeToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')} onUpload={(files, cat) => {
-            files.forEach(file => {
-              const reader = new FileReader();
-              reader.onload = async (e) => {
-                const base64 = (e.target?.result as string).split(',')[1];
-                const newDoc: PDFDocument = {
-                  id: `doc-${Math.random().toString(36).substr(2, 9)}`,
-                  name: file.name,
-                  category: cat,
-                  base64,
-                  url: URL.createObjectURL(file)
+          <SettingsView
+            documents={documents}
+            coreDocuments={CORE_DOCS}
+            remoteSources={remoteSources}
+            theme={theme}
+            onThemeToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')}
+            onUpload={(files, cat) => {
+              files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                  const base64 = (e.target?.result as string).split(',')[1];
+                  const newDoc: PDFDocument = {
+                    id: `doc-${Math.random().toString(36).substr(2, 9)}`,
+                    name: file.name,
+                    category: cat,
+                    base64,
+                    url: URL.createObjectURL(file)
+                  };
+                  await saveDocument(newDoc);
+                  setDocuments(prev => [...prev, newDoc]);
                 };
-                await saveDocument(newDoc);
-                setDocuments(prev => [...prev, newDoc]);
-              };
-              reader.readAsDataURL(file);
-            });
-          }} onAddRemote={(url) => setRemoteSources(prev => [...prev, { id: Date.now().toString(), url, addedAt: Date.now() }])} onRemoveDoc={async (id) => {
-            await deleteDocument(id);
-            setDocuments(docs => docs.filter(d => d.id !== id));
-          }} onRemoveRemote={(id) => setRemoteSources(links => links.filter(l => l.id !== id))} />
+                reader.readAsDataURL(file);
+              });
+            }} onAddRemote={(url) => setRemoteSources(prev => [...prev, { id: Date.now().toString(), url, addedAt: Date.now() }])} onRemoveDoc={async (id) => {
+              await deleteDocument(id);
+              setDocuments(docs => docs.filter(d => d.id !== id));
+            }} onRemoveRemote={(id) => setRemoteSources(links => links.filter(l => l.id !== id))} />
         )}
       </main>
       <BottomNav activeTab={currentTab} onTabChange={(tab) => {
@@ -182,7 +199,7 @@ const App: React.FC = () => {
           setCurrentTab(tab);
         }
       }} theme={theme} />
-      {activeDoc && activeCitation && activeDoc.base64 && (
+      {activeDoc && activeCitation && (activeDoc.base64 || (activeDoc.url && activeDoc.url !== '#')) && (
         <div className="fixed inset-0 z-[100] bg-black">
           <PDFPreview
             doc={activeDoc}
@@ -191,15 +208,6 @@ const App: React.FC = () => {
             onClose={() => setActiveCitation(null)}
           />
         </div>
-      )}
-      {activeDoc && activeCitation && !activeDoc.base64 && (
-        <SystemDocumentReader
-          activeCitation={activeCitation}
-          activeDoc={activeDoc}
-          theme={theme}
-          query={lastQuery}
-          onClose={() => setActiveCitation(null)}
-        />
       )}
     </div>
   );
