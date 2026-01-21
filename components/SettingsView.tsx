@@ -25,6 +25,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   const [urlInput, setUrlInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [showLoginForm, setShowLoginForm] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -80,30 +81,45 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500 mb-4">Pentadbir</h3>
 
         {!isAdmin ? (
-          <form onSubmit={handleAdminLogin} className={`p-6 rounded-[2rem] border space-y-4 transition-all ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
-            <div className="relative">
-              <input
-                type="password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Masukkan kata laluan admin..."
-                className={`w-full rounded-2xl px-5 py-4 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all pl-12 ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
-              />
-              <svg className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-zinc-500' : 'text-slate-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-            </div>
-
-            {error && <p className="text-red-500 text-[10px] font-bold px-2 uppercase">{error}</p>}
-
+          !showLoginForm ? (
             <button
-              type="submit"
-              className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold shadow-xl shadow-indigo-600/20 active:scale-95 transition-all flex items-center justify-center gap-3"
+              onClick={() => setShowLoginForm(true)}
+              className={`w-full py-4 rounded-[2rem] font-bold shadow-xl active:scale-95 transition-all flex items-center justify-center gap-3 ${theme === 'dark' ? 'bg-zinc-800 text-white border border-zinc-700' : 'bg-white text-indigo-600 border border-slate-200 shadow-slate-100'}`}
             >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
               Log Masuk Admin
             </button>
-          </form>
+          ) : (
+            <form onSubmit={handleAdminLogin} className={`p-6 rounded-[2rem] border space-y-4 transition-all animate-fade-in ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-bold text-slate-500">Masukkan Kata Laluan</p>
+                <button type="button" onClick={() => { setShowLoginForm(false); setError(''); setPasswordInput(''); }} className="text-slate-400 hover:text-red-500 text-xs font-bold">✕ Batal</button>
+              </div>
+              <div className="relative">
+                <input
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="Kata laluan admin..."
+                  autoFocus
+                  className={`w-full rounded-2xl px-5 py-4 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all pl-12 ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                />
+                <svg className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-zinc-500' : 'text-slate-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              </div>
+
+              {error && <p className="text-red-500 text-[10px] font-bold px-2 uppercase">{error}</p>}
+
+              <button
+                type="submit"
+                className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold shadow-xl shadow-indigo-600/20 active:scale-95 transition-all flex items-center justify-center gap-3"
+              >
+                Sahkan
+              </button>
+            </form>
+          )
         ) : (
           <button
-            onClick={() => setIsAdmin(false)}
+            onClick={() => { setIsAdmin(false); setShowLoginForm(false); }}
             className="w-full py-4 bg-red-500 text-white rounded-[2rem] font-bold shadow-xl shadow-red-500/20 active:scale-95 transition-all flex items-center justify-center gap-3"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
