@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { PDFDocument, DocCategory, RemoteSource, ThemeMode } from '../types';
 
@@ -13,17 +12,18 @@ interface SettingsViewProps {
   onRemoveRemote: (id: string) => void;
 }
 
-const SettingsView: React.FC<SettingsViewProps> = ({ 
-  documents, 
-  remoteSources, 
+const SettingsView: React.FC<SettingsViewProps> = ({
+  documents,
+  remoteSources,
   theme,
   onThemeToggle,
-  onUpload, 
-  onAddRemote, 
-  onRemoveDoc, 
+  onUpload,
+  onAddRemote,
+  onRemoveDoc,
   onRemoveRemote
 }) => {
   const [urlInput, setUrlInput] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmitUrl = (e: React.FormEvent) => {
@@ -53,7 +53,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
               <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-bold uppercase">Ubah suasana aplikasi</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={onThemeToggle}
             className={`w-14 h-7 rounded-full relative transition-all ${theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-200'}`}
           >
@@ -62,61 +62,75 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </section>
 
-      {/* Sources Manager */}
-      <section className="space-y-6">
-        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500">Urus Sumber Pengetahuan</h3>
-        
-        {/* Upload Links */}
-        <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
-          <p className="text-xs font-black uppercase tracking-widest text-slate-400">Deep Crawl Hyperlinks</p>
-          <form onSubmit={handleSubmitUrl} className="flex gap-2">
-            <input 
-              type="url" 
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="https://..." 
-              className={`flex-1 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700' : 'bg-slate-50 border-slate-200'}`}
-            />
-            <button className="bg-indigo-600 text-white p-3 rounded-xl shadow-lg active:scale-95 transition-all">
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-            </button>
-          </form>
-          <div className="space-y-2">
-            {remoteSources.map(s => (
-              <div key={s.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
-                <span className="text-[11px] font-bold truncate pr-4">{s.url}</span>
-                <button onClick={() => onRemoveRemote(s.id)} className="text-red-500 p-1">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Upload PDFs */}
-        <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
-          <div className="flex justify-between items-center">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Koleksi PDF</p>
-            <button 
-              onClick={() => fileInputRef.current?.click()}
-              className="text-[10px] font-black text-indigo-500"
-            >
-              + MUAT NAIK
-            </button>
-            <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf" multiple onChange={(e) => e.target.files && onUpload(Array.from(e.target.files), 'PDS')} />
-          </div>
-          <div className="space-y-2">
-            {documents.map(doc => (
-              <div key={doc.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
-                <span className="text-[11px] font-bold truncate pr-4">{doc.name}</span>
-                <button onClick={() => onRemoveDoc(doc.id)} className="text-red-500 p-1">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* Admin Login Section */}
+      <section>
+        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500 mb-4">Pentadbir</h3>
+        <button
+          onClick={() => setIsAdmin(!isAdmin)}
+          className={`w-full py-4 rounded-[2rem] font-bold shadow-xl active:scale-95 transition-all flex items-center justify-center gap-3 ${isAdmin ? 'bg-red-500 text-white shadow-red-500/20' : 'bg-indigo-600 text-white shadow-indigo-500/20'}`}
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+          {isAdmin ? 'Log Keluar Admin' : 'Log Masuk Admin'}
+        </button>
       </section>
+
+      {/* Sources Manager - Hidden if not Admin */}
+      {isAdmin && (
+        <section className="space-y-6 animate-fade-in-up">
+          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500">Urus Sumber Pengetahuan</h3>
+
+          {/* Upload Links */}
+          <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Deep Crawl Hyperlinks</p>
+            <form onSubmit={handleSubmitUrl} className="flex gap-2">
+              <input
+                type="url"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                placeholder="https://..."
+                className={`flex-1 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700' : 'bg-slate-50 border-slate-200'}`}
+              />
+              <button className="bg-indigo-600 text-white p-3 rounded-xl shadow-lg active:scale-95 transition-all">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+              </button>
+            </form>
+            <div className="space-y-2">
+              {remoteSources.map(s => (
+                <div key={s.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
+                  <span className="text-[11px] font-bold truncate pr-4">{s.url}</span>
+                  <button onClick={() => onRemoveRemote(s.id)} className="text-red-500 p-1">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Upload PDFs */}
+          <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+            <div className="flex justify-between items-center">
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Koleksi PDF</p>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="text-[10px] font-black text-indigo-500"
+              >
+                + MUAT NAIK
+              </button>
+              <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf" multiple onChange={(e) => e.target.files && onUpload(Array.from(e.target.files), 'PDS')} />
+            </div>
+            <div className="space-y-2">
+              {documents.map(doc => (
+                <div key={doc.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
+                  <span className="text-[11px] font-bold truncate pr-4">{doc.name}</span>
+                  <button onClick={() => onRemoveDoc(doc.id)} className="text-red-500 p-1">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <div className="text-center py-10 opacity-20">
         <p className="text-[10px] font-black uppercase tracking-[0.5em]">Al-Marji Hub v3.5</p>

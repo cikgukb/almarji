@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import ChatInterface from './components/ChatInterface';
 import PDFPreview from './components/PDFPreview';
 import SettingsView from './components/SettingsView';
-import Sidebar from './components/Sidebar';
+import BottomNav from './components/BottomNav';
 import { PDFDocument, ChatMessage, Citation, RemoteSource, ThemeMode } from './types';
 import { searchPDFsStream } from './services/geminiService';
 import { KNOWLEDGE_BASE } from './knowledgeBase';
@@ -106,31 +105,25 @@ const App: React.FC = () => {
   const activeDoc = activeCitation ? allDisplayDocs.find(d => d.id === activeCitation.docId) : null;
 
   return (
-    <div className={`flex h-screen w-screen overflow-hidden transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-white' : 'bg-slate-50 text-slate-900'}`}>
-      <Sidebar activeTab={currentTab} onTabChange={setCurrentTab} theme={theme} />
-
-      <main className="flex-1 relative overflow-hidden flex flex-col h-full">
+    <div className={`flex flex-col h-[100dvh] w-screen overflow-hidden transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-white' : 'bg-slate-50 text-slate-900'}`}>
+      <main className="flex-1 relative overflow-hidden flex flex-col">
         {currentTab === 'home' && (
-          <div className="flex-1 h-full overflow-hidden">
-            <ChatInterface messages={messages} onSendMessage={handleSendMessage} isLoading={isLoading} onCitationClick={setActiveCitation} theme={theme} />
-          </div>
+          <ChatInterface messages={messages} onSendMessage={handleSendMessage} isLoading={isLoading} onCitationClick={setActiveCitation} theme={theme} />
         )}
         {currentTab === 'settings' && (
-          <div className="flex-1 h-full overflow-auto">
-            <SettingsView documents={documents} remoteSources={remoteSources} theme={theme} onThemeToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')} onUpload={(files, cat) => {
-              files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                  const base64 = (e.target?.result as string).split(',')[1];
-                  setDocuments(prev => [...prev, { id: `doc-${Math.random().toString(36).substr(2, 9)}`, name: file.name, category: cat, base64, url: URL.createObjectURL(file) }]);
-                };
-                reader.readAsDataURL(file);
-              });
-            }} onAddRemote={(url) => setRemoteSources(prev => [...prev, { id: Date.now().toString(), url, addedAt: Date.now() }])} onRemoveDoc={(id) => setDocuments(docs => docs.filter(d => d.id !== id))} onRemoveRemote={(id) => setRemoteSources(links => links.filter(l => l.id !== id))} />
-          </div>
+          <SettingsView documents={documents} remoteSources={remoteSources} theme={theme} onThemeToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')} onUpload={(files, cat) => {
+            files.forEach(file => {
+              const reader = new FileReader();
+              reader.onload = (e) => {
+                const base64 = (e.target?.result as string).split(',')[1];
+                setDocuments(prev => [...prev, { id: `doc-${Math.random().toString(36).substr(2, 9)}`, name: file.name, category: cat, base64, url: URL.createObjectURL(file) }]);
+              };
+              reader.readAsDataURL(file);
+            });
+          }} onAddRemote={(url) => setRemoteSources(prev => [...prev, { id: Date.now().toString(), url, addedAt: Date.now() }])} onRemoveDoc={(id) => setDocuments(docs => docs.filter(d => d.id !== id))} onRemoveRemote={(id) => setRemoteSources(links => links.filter(l => l.id !== id))} />
         )}
       </main>
-
+      <BottomNav activeTab={currentTab} onTabChange={setCurrentTab} theme={theme} />
       {activeDoc && activeCitation && activeDoc.base64 && (
         <div className="fixed inset-0 z-[100] bg-black">
           <PDFPreview doc={activeDoc} page={activeCitation.page} snippet={activeCitation.snippet} onClose={() => setActiveCitation(null)} />
