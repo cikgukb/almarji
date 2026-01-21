@@ -1,0 +1,7 @@
+{
+  "name": "Al-Marji Deep Crawler",
+  "description": "AI-powered document search and deep crawling system for PDF and Ebooks.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

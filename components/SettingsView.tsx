@@ -1,0 +1,128 @@
+
+import React, { useState, useRef } from 'react';
+import { PDFDocument, DocCategory, RemoteSource, ThemeMode } from '../types';
+
+interface SettingsViewProps {
+  documents: PDFDocument[];
+  remoteSources: RemoteSource[];
+  theme: ThemeMode;
+  onThemeToggle: () => void;
+  onUpload: (files: File[], category: DocCategory) => void;
+  onAddRemote: (url: string) => void;
+  onRemoveDoc: (id: string) => void;
+  onRemoveRemote: (id: string) => void;
+}
+
+const SettingsView: React.FC<SettingsViewProps> = ({ 
+  documents, 
+  remoteSources, 
+  theme,
+  onThemeToggle,
+  onUpload, 
+  onAddRemote, 
+  onRemoveDoc, 
+  onRemoveRemote
+}) => {
+  const [urlInput, setUrlInput] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmitUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (urlInput.trim()) {
+      onAddRemote(urlInput.trim());
+      setUrlInput('');
+    }
+  };
+
+  return (
+    <div className="h-full overflow-y-auto px-6 pt-4 pb-32 space-y-10 custom-scrollbar animate-fade-in">
+      {/* Theme Control */}
+      <section>
+        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500 mb-4">Paparan & Sistem</h3>
+        <div className={`flex items-center justify-between p-6 rounded-[2rem] border transition-all ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+          <div className="flex items-center gap-4">
+            <div className={`p-3 rounded-2xl ${theme === 'dark' ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-500'}`}>
+              {theme === 'dark' ? (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-black tracking-tight">Mod Gelap</p>
+              <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-bold uppercase">Ubah suasana aplikasi</p>
+            </div>
+          </div>
+          <button 
+            onClick={onThemeToggle}
+            className={`w-14 h-7 rounded-full relative transition-all ${theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-200'}`}
+          >
+            <div className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-all shadow-md ${theme === 'dark' ? 'left-8' : 'left-1'}`}></div>
+          </button>
+        </div>
+      </section>
+
+      {/* Sources Manager */}
+      <section className="space-y-6">
+        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500">Urus Sumber Pengetahuan</h3>
+        
+        {/* Upload Links */}
+        <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+          <p className="text-xs font-black uppercase tracking-widest text-slate-400">Deep Crawl Hyperlinks</p>
+          <form onSubmit={handleSubmitUrl} className="flex gap-2">
+            <input 
+              type="url" 
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="https://..." 
+              className={`flex-1 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700' : 'bg-slate-50 border-slate-200'}`}
+            />
+            <button className="bg-indigo-600 text-white p-3 rounded-xl shadow-lg active:scale-95 transition-all">
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+            </button>
+          </form>
+          <div className="space-y-2">
+            {remoteSources.map(s => (
+              <div key={s.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
+                <span className="text-[11px] font-bold truncate pr-4">{s.url}</span>
+                <button onClick={() => onRemoveRemote(s.id)} className="text-red-500 p-1">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Upload PDFs */}
+        <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
+          <div className="flex justify-between items-center">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Koleksi PDF</p>
+            <button 
+              onClick={() => fileInputRef.current?.click()}
+              className="text-[10px] font-black text-indigo-500"
+            >
+              + MUAT NAIK
+            </button>
+            <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf" multiple onChange={(e) => e.target.files && onUpload(Array.from(e.target.files), 'PDS')} />
+          </div>
+          <div className="space-y-2">
+            {documents.map(doc => (
+              <div key={doc.id} className={`flex items-center justify-between p-3 rounded-xl ${theme === 'dark' ? 'bg-zinc-800' : 'bg-slate-50'}`}>
+                <span className="text-[11px] font-bold truncate pr-4">{doc.name}</span>
+                <button onClick={() => onRemoveDoc(doc.id)} className="text-red-500 p-1">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="text-center py-10 opacity-20">
+        <p className="text-[10px] font-black uppercase tracking-[0.5em]">Al-Marji Hub v3.5</p>
+      </div>
+    </div>
+  );
+};
+
+export default SettingsView;
