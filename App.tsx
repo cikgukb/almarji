@@ -6,6 +6,8 @@ import BottomNav from './components/BottomNav';
 import { PDFDocument, ChatMessage, Citation, RemoteSource, ThemeMode } from './types';
 import { searchPDFsStream } from './services/geminiService';
 import { KNOWLEDGE_BASE } from './knowledgeBase';
+import { getAllDocuments, saveDocument, deleteDocument } from './services/db';
+import SystemDocumentReader from './components/SystemDocumentReader';
 
 export type TabType = 'home' | 'settings';
 
@@ -24,19 +26,29 @@ const CORE_DOCS: PDFDocument[] = KNOWLEDGE_BASE.map(kb => ({
   url: '#'
 }));
 
+const WELCOME_MESSAGE: ChatMessage = {
+  id: '1',
+  role: 'assistant',
+  content: 'Selamat datang. Saya telah sedia merujuk pangkalan data rasmi (BNM, SC, IIFA, IIFM). Bagaimana saya boleh bantu anda hari ini?',
+  timestamp: Date.now()
+};
+
 const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<TabType>('home');
   const [documents, setDocuments] = useState<PDFDocument[]>([]);
   const [remoteSources, setRemoteSources] = useState<RemoteSource[]>(OFFICIAL_REMOTE_SOURCES);
   const [theme, setTheme] = useState<ThemeMode>(() => (localStorage.getItem('al-marji-theme') as ThemeMode) || 'light');
-  const [messages, setMessages] = useState<ChatMessage[]>([{
-    id: '1',
-    role: 'assistant',
-    content: 'Selamat datang. Saya telah sedia merujuk pangkalan data rasmi (BNM, SC, IIFA, IIFM). Bagaimana saya boleh bantu anda hari ini?',
-    timestamp: Date.now()
-  }]);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
+  const [lastQuery, setLastQuery] = useState("");
+
+  // Function to reset chat and go to home
+  const handleHomeClick = () => {
+    setMessages([{ ...WELCOME_MESSAGE, id: Date.now().toString(), timestamp: Date.now() }]);
+    setActiveCitation(null);
+    setCurrentTab('home');
+  };
 
   useEffect(() => {
     const savedSources = localStorage.getItem('al-marji-sources');
@@ -48,19 +60,20 @@ const App: React.FC = () => {
       });
       setRemoteSources(merged);
     }
-    const savedDocs = localStorage.getItem('al-marji-docs');
-    if (savedDocs) setDocuments(JSON.parse(savedDocs));
+
+    // Load documents from IndexedDB
+    getAllDocuments().then(setDocuments).catch(console.error);
   }, []);
 
   useEffect(() => {
     localStorage.setItem('al-marji-sources', JSON.stringify(remoteSources));
-    localStorage.setItem('al-marji-docs', JSON.stringify(documents));
     localStorage.setItem('al-marji-theme', theme);
     document.documentElement.classList.toggle('dark', theme === 'dark');
-  }, [remoteSources, documents, theme]);
+  }, [remoteSources, theme]);
 
   const handleSendMessage = async (text: string) => {
     if (!text.trim()) return;
+    setLastQuery(text);
     const userMsgId = Date.now().toString();
     const assistantMsgId = (Date.now() + 1).toString();
 
@@ -102,7 +115,35 @@ const App: React.FC = () => {
   };
 
   const allDisplayDocs = [...CORE_DOCS, ...documents];
-  const activeDoc = activeCitation ? allDisplayDocs.find(d => d.id === activeCitation.docId) : null;
+
+  // Smart matching: Try to find an uploaded PDF that matches the system reference
+  const findMatchingUploadedPDF = (coreDocId: string): PDFDocument | undefined => {
+    const coreDoc = CORE_DOCS.find(d => d.id === coreDocId);
+    if (!coreDoc) return undefined;
+
+    // Extract keywords from the core doc name for matching
+    const keywords = coreDoc.name.toLowerCase().split(/[\s\-\(\)]+/).filter(k => k.length > 3);
+
+    // Find an uploaded PDF that contains any of these keywords
+    return documents.find(uploadedDoc => {
+      const uploadedName = uploadedDoc.name.toLowerCase();
+      return keywords.some(keyword => uploadedName.includes(keyword));
+    });
+  };
+
+  const activeDoc = activeCitation ? (() => {
+    // First, check if it's a core document reference
+    const coreDoc = CORE_DOCS.find(d => d.id === activeCitation.docId);
+    if (coreDoc) {
+      // Try to find a matching uploaded PDF
+      const matchingPDF = findMatchingUploadedPDF(activeCitation.docId);
+      if (matchingPDF) {
+        return matchingPDF; // Use the uploaded PDF for full viewer experience
+      }
+    }
+    // Default: find in all docs
+    return allDisplayDocs.find(d => d.id === activeCitation.docId);
+  })() : null;
 
   return (
     <div className={`flex flex-col h-[100dvh] w-screen overflow-hidden transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-white' : 'bg-slate-50 text-slate-900'}`}>
@@ -114,32 +155,51 @@ const App: React.FC = () => {
           <SettingsView documents={documents} remoteSources={remoteSources} theme={theme} onThemeToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')} onUpload={(files, cat) => {
             files.forEach(file => {
               const reader = new FileReader();
-              reader.onload = (e) => {
+              reader.onload = async (e) => {
                 const base64 = (e.target?.result as string).split(',')[1];
-                setDocuments(prev => [...prev, { id: `doc-${Math.random().toString(36).substr(2, 9)}`, name: file.name, category: cat, base64, url: URL.createObjectURL(file) }]);
+                const newDoc: PDFDocument = {
+                  id: `doc-${Math.random().toString(36).substr(2, 9)}`,
+                  name: file.name,
+                  category: cat,
+                  base64,
+                  url: URL.createObjectURL(file)
+                };
+                await saveDocument(newDoc);
+                setDocuments(prev => [...prev, newDoc]);
               };
               reader.readAsDataURL(file);
             });
-          }} onAddRemote={(url) => setRemoteSources(prev => [...prev, { id: Date.now().toString(), url, addedAt: Date.now() }])} onRemoveDoc={(id) => setDocuments(docs => docs.filter(d => d.id !== id))} onRemoveRemote={(id) => setRemoteSources(links => links.filter(l => l.id !== id))} />
+          }} onAddRemote={(url) => setRemoteSources(prev => [...prev, { id: Date.now().toString(), url, addedAt: Date.now() }])} onRemoveDoc={async (id) => {
+            await deleteDocument(id);
+            setDocuments(docs => docs.filter(d => d.id !== id));
+          }} onRemoveRemote={(id) => setRemoteSources(links => links.filter(l => l.id !== id))} />
         )}
       </main>
-      <BottomNav activeTab={currentTab} onTabChange={setCurrentTab} theme={theme} />
+      <BottomNav activeTab={currentTab} onTabChange={(tab) => {
+        if (tab === 'home') {
+          handleHomeClick();
+        } else {
+          setCurrentTab(tab);
+        }
+      }} theme={theme} />
       {activeDoc && activeCitation && activeDoc.base64 && (
         <div className="fixed inset-0 z-[100] bg-black">
-          <PDFPreview doc={activeDoc} page={activeCitation.page} snippet={activeCitation.snippet} onClose={() => setActiveCitation(null)} />
+          <PDFPreview
+            doc={activeDoc}
+            page={activeCitation.page}
+            snippet={activeCitation.snippet}
+            onClose={() => setActiveCitation(null)}
+          />
         </div>
       )}
-      {activeCitation && activeDoc && !activeDoc.base64 && (
-        <div className="fixed inset-0 z-[100] bg-zinc-900/90 backdrop-blur-md flex items-center justify-center p-6">
-          <div className={`max-w-2xl w-full p-8 rounded-[2rem] shadow-2xl ${theme === 'dark' ? 'bg-zinc-800 text-white' : 'bg-white text-slate-800'}`}>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-black tracking-tight uppercase text-indigo-500">Rujukan Sistem</h3>
-              <button onClick={() => setActiveCitation(null)} className="p-2 hover:bg-zinc-500/10 rounded-full"><svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M6 18L18 6M6 6l12 12" /></svg></button>
-            </div>
-            <p className="text-sm font-bold text-slate-400 mb-2">{activeDoc.name}</p>
-            <div className={`p-6 rounded-2xl border-l-4 border-indigo-500 italic ${theme === 'dark' ? 'bg-zinc-900/50' : 'bg-slate-50'}`}>"{activeCitation.snippet}"</div>
-          </div>
-        </div>
+      {activeDoc && activeCitation && !activeDoc.base64 && (
+        <SystemDocumentReader
+          activeCitation={activeCitation}
+          activeDoc={activeDoc}
+          theme={theme}
+          query={lastQuery}
+          onClose={() => setActiveCitation(null)}
+        />
       )}
     </div>
   );

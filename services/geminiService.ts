@@ -4,12 +4,12 @@ import { PDFDocument, RemoteSource, SearchResponse } from "../types";
 import { KNOWLEDGE_BASE } from "../knowledgeBase";
 
 export const searchPDFsStream = async function* (
-  query: string, 
-  documents: PDFDocument[], 
+  query: string,
+  documents: PDFDocument[],
   remoteSources: RemoteSource[]
 ) {
-  const apiKey = process.env.API_KEY;
-  if (!apiKey || apiKey === "undefined") throw new Error("Kunci API (API_KEY) tidak dijumpai dalam persekitaran Vercel.");
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey || apiKey === "undefined") throw new Error("Kunci API (VITE_GEMINI_API_KEY) tidak dijumpai dalam persekitaran Vercel.");
 
   const ai = new GoogleGenAI({ apiKey });
 
@@ -22,36 +22,32 @@ export const searchPDFsStream = async function* (
   const sourceUrls = remoteSources.map(s => s.url).join(', ');
   const coreKnowledge = KNOWLEDGE_BASE.map(kb => `[ID:${kb.id}] ${kb.name}: ${kb.content}`).join('\n\n');
 
+  const pdfNames = validPdfs.map(d => d.name).join(', ') || 'Tiada PDF';
+  const sourceUrlsList = remoteSources.map(s => s.url).join(', ');
+
+  // OPTIMIZED: Shorter, more direct system instruction for faster processing
   const systemInstruction = `
-    Anda adalah Al-Marji, pakar rujukan Kewangan Islam.
-    
-    SUMBER RUJUKAN DALAMAN (Gunakan ini dahulu):
-    ${coreKnowledge}
-    
-    SUMBER WEB UNTUK CRAWL (Gunakan jika tiada dalam rujukan dalaman):
-    ${sourceUrls}
+Anda Al-Marji, pakar Kewangan Islam. SUMBER SAHAJA:
+1. PDF: ${pdfNames}
+2. Knowledge Base: ${coreKnowledge}
+3. Jika perlu rujuk web, nyatakan URL dari senarai ini: ${sourceUrlsList}
 
-    ARAHAN:
-    1. Berikan jawapan yang sangat pantas dan tepat.
-    2. Jika merujuk sumber dalaman, sertakan ID dokumen dalam 'citations'.
-    3. Jika rujukan dari web/ebook, nyatakan judul dan pautan dalam 'searchSources'.
-    4. Jika jawapan tiada dalam mana-mana sumber, nyatakan dengan sopan.
-
-    WAJIB: Pulangkan respons dalam format JSON yang sah mengikut skema.
-  `;
+LARANGAN: Jangan guna pengetahuan sendiri/web lain.
+TIADA JAWAPAN: "Minta maaf, sumber tidak ada dalam arkib."
+WAJIB: Pulangkan JSON dengan format: {"answer":"...", "citations":[{"docId":"...", "docName":"...", "page":1, "snippet":"..."}], "searchSources":[{"title":"...", "url":"..."}]}
+  `.trim();
 
   try {
     const responseStream = await ai.models.generateContentStream({
-      model: 'gemini-3-flash-preview', 
-      contents: [{ 
+      model: 'gemini-2.0-flash',
+      contents: [{
         parts: [
-          ...documentParts, 
-          { text: `Sila jawab pertanyaan ini: ${query}` }
-        ] 
+          ...documentParts,
+          { text: query }
+        ]
       }],
       config: {
         systemInstruction,
-        tools: [{ googleSearch: {} }],
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -71,12 +67,12 @@ export const searchPDFsStream = async function* (
             },
             searchSources: {
               type: Type.ARRAY,
-              items: { 
-                type: Type.OBJECT, 
-                properties: { 
-                  title: { type: Type.STRING }, 
-                  url: { type: Type.STRING } 
-                } 
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  title: { type: Type.STRING },
+                  url: { type: Type.STRING }
+                }
               }
             }
           },
@@ -97,13 +93,13 @@ export const searchPDFsStream = async function* (
 };
 
 export const searchPDFs = async (query: string, documents: PDFDocument[], remoteSources: RemoteSource[]): Promise<SearchResponse> => {
-    let fullText = "";
-    for await (const chunk of searchPDFsStream(query, documents, remoteSources)) {
-        fullText += chunk;
-    }
-    try {
-      return JSON.parse(fullText) as SearchResponse;
-    } catch (e) {
-      return { answer: fullText, citations: [] };
-    }
+  let fullText = "";
+  for await (const chunk of searchPDFsStream(query, documents, remoteSources)) {
+    fullText += chunk;
+  }
+  try {
+    return JSON.parse(fullText) as SearchResponse;
+  } catch (e) {
+    return { answer: fullText, citations: [] };
+  }
 };

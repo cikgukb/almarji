@@ -21,13 +21,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange, theme }) 
                 <span className={`text-[10px] md:text-xs font-bold tracking-wide ${activeTab === 'home' ? 'opacity-100' : 'opacity-0 scale-0'} transition-all duration-300`}>Utama</span>
             </button>
 
-            <div className="-mt-12 md:-mt-14 p-1.5 rounded-full bg-gradient-to-b from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/50">
-                <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center ${theme === 'dark' ? 'bg-zinc-950' : 'bg-white'}`}>
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white">
-                        <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                    </div>
-                </div>
-            </div>
+
 
             <button
                 onClick={() => onTabChange('settings')}
