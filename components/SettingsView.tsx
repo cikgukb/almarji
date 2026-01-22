@@ -54,10 +54,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     <div className="h-full overflow-y-auto px-6 pt-4 pb-32 space-y-10 custom-scrollbar animate-fade-in">
       {/* Theme Control */}
       <section>
-        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500 mb-4">Paparan & Sistem</h3>
+        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-br-orange mb-4">Paparan & Sistem</h3>
         <div className={`flex items-center justify-between p-6 rounded-[2rem] border transition-all ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
           <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-2xl ${theme === 'dark' ? 'bg-indigo-900/30 text-indigo-400' : 'bg-indigo-50 text-indigo-500'}`}>
+            <div className={`p-3 rounded-2xl ${theme === 'dark' ? 'bg-br-blue/20 text-br-blue' : 'bg-br-blue/5 text-br-blue'}`}>
               {theme === 'dark' ? (
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
               ) : (
@@ -71,7 +71,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           <button
             onClick={onThemeToggle}
-            className={`w-14 h-7 rounded-full relative transition-all ${theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-200'}`}
+            className={`w-14 h-7 rounded-full relative transition-all ${theme === 'dark' ? 'bg-br-blue' : 'bg-slate-200'}`}
           >
             <div className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-all shadow-md ${theme === 'dark' ? 'left-8' : 'left-1'}`}></div>
           </button>
@@ -80,7 +80,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Admin Login Section */}
       <section>
-        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500 mb-4">Pentadbir</h3>
+        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-br-orange mb-4">Pentadbir</h3>
 
         {!isAdmin ? (
           !showLoginForm ? (
@@ -95,7 +95,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             <form onSubmit={handleAdminLogin} className={`p-6 rounded-[2rem] border space-y-4 transition-all animate-fade-in ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-bold text-slate-500">Masukkan Kata Laluan</p>
-                <button type="button" onClick={() => { setShowLoginForm(false); setError(''); setPasswordInput(''); }} className="text-slate-400 hover:text-red-500 text-xs font-bold">✕ Batal</button>
+                <button type="button" onClick={() => { setShowLoginForm(false); setError(''); setPasswordInput(''); }} className="text-slate-400 hover:text-br-orange text-xs font-bold">✕ Batal</button>
               </div>
               <div className="relative">
                 <input
@@ -104,7 +104,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="Kata laluan admin..."
                   autoFocus
-                  className={`w-full rounded-2xl px-5 py-4 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all pl-12 ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                  className={`w-full rounded-2xl px-5 py-4 text-sm focus:ring-2 focus:ring-br-blue outline-none transition-all pl-12 ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                 />
                 <svg className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-zinc-500' : 'text-slate-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
               </div>
@@ -113,7 +113,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold shadow-xl shadow-indigo-600/20 active:scale-95 transition-all flex items-center justify-center gap-3"
+                className="w-full py-4 bg-br-blue text-white rounded-2xl font-bold shadow-xl shadow-br-blue/20 active:scale-95 transition-all flex items-center justify-center gap-3"
               >
                 Sahkan
               </button>
@@ -133,7 +133,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Sources Manager - Hidden if not Admin */}
       {isAdmin && (
         <section className="space-y-6 animate-fade-in-up">
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-500">Urus Sumber Pengetahuan</h3>
+          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-br-orange">Urus Sumber Pengetahuan</h3>
 
           {/* Official Documents Sync Status */}
           <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
@@ -158,7 +158,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     {!isLinked && (
                       <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="p-1.5 bg-indigo-100 text-indigo-600 rounded-lg hover:bg-indigo-200 transition-colors"
+                        className="p-1.5 bg-br-blue/10 text-br-blue rounded-lg hover:bg-br-blue/20 transition-colors"
                         title="Muat naik fail PDF untuk dokumen ini"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
@@ -179,9 +179,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://..."
-                className={`flex-1 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700' : 'bg-slate-50 border-slate-200'}`}
+                className={`flex-1 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-br-blue outline-none transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700' : 'bg-slate-50 border-slate-200'}`}
               />
-              <button className="bg-indigo-600 text-white p-3 rounded-xl shadow-lg active:scale-95 transition-all">
+              <button className="bg-br-blue text-white p-3 rounded-xl shadow-lg active:scale-95 transition-all">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
               </button>
             </form>
@@ -203,7 +203,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
               <p className="text-xs font-black uppercase tracking-widest text-slate-400">Koleksi PDF</p>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="text-[10px] font-black text-indigo-500"
+                className="text-[10px] font-black text-br-blue"
               >
                 + MUAT NAIK
               </button>

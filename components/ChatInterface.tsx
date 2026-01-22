@@ -67,18 +67,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         {messages.length === 1 && (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-8 py-10 animate-fade-in">
             <div className="relative">
-              <div className="w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2rem] md:rounded-[2.5rem] flex items-center justify-center text-white shadow-2xl">
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-br-blue to-br-orange rounded-[2rem] md:rounded-[2.5rem] flex items-center justify-center text-white shadow-2xl">
                 <svg className="w-8 h-8 md:w-10 md:h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-amber-500 rounded-full border-4 border-white dark:border-zinc-950 flex items-center justify-center">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-br-orange rounded-full border-4 border-white dark:border-zinc-950 flex items-center justify-center">
                 <span className="text-[8px] font-black text-white">ع</span>
               </div>
             </div>
             <div>
               <h2 className={`text-2xl md:text-3xl font-black tracking-tighter ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>Al-Marji Search AI</h2>
-              <p className={`mt-2 max-w-[240px] md:max-w-xs mx-auto text-xs md:text-sm font-medium ${theme === 'dark' ? 'text-zinc-500' : 'text-slate-400'}`}>Rujukan Kewangan Islam | PDF & Deep Web Crawling</p>
+              <p className={`mt-2 max-w-[240px] md:max-w-xs mx-auto text-xs md:text-sm font-medium ${theme === 'dark' ? 'text-zinc-500' : 'text-br-blue'}`}>Rujukan Kewangan Islam | PDF & Deep Web Crawling</p>
             </div>
           </div>
         )}
@@ -86,7 +86,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         {messages.map((msg) => (
           <div key={msg.id} className={`flex w-full justify-center`}>
             <div className={`w-full max-w-3xl rounded-[1.5rem] md:rounded-[2rem] shadow-sm ${msg.role === 'user'
-              ? 'bg-indigo-600 text-white p-4 px-6'
+              ? 'bg-br-blue text-white p-4 px-6'
               : theme === 'dark'
                 ? 'bg-zinc-900 border border-zinc-800 text-zinc-200 p-5 md:p-6'
                 : 'bg-white border border-slate-200 text-slate-700 p-5 md:p-6'
@@ -97,10 +97,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
               {msg.citations && msg.citations.length > 0 && (
                 <div className={`mt-5 pt-4 border-t space-y-3 ${theme === 'dark' ? 'border-zinc-800' : 'border-slate-100'}`}>
-                  <p className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.2em]">Rujukan Dokumen</p>
+                  <p className="text-[9px] font-black text-br-orange uppercase tracking-[0.2em]">Rujukan Dokumen</p>
                   <div className="flex flex-wrap gap-2">
                     {msg.citations.map((cite, idx) => (
-                      <button key={idx} onClick={() => onCitationClick(cite)} className={`text-[10px] px-3 py-2 rounded-xl border font-bold ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-zinc-300' : 'bg-slate-50 border-slate-200 text-indigo-600 shadow-sm'}`}>
+                      <button key={idx} onClick={() => onCitationClick(cite)} className={`text-[10px] px-3 py-2 rounded-xl border font-bold ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-zinc-300' : 'bg-br-blue/5 border-br-blue/20 text-br-blue shadow-sm'}`}>
                         m/s {cite.page} | {cite.docName}
                       </button>
                     ))}
@@ -118,7 +118,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                         href={source.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`text-[11px] px-3 py-2.5 rounded-xl border font-medium block hover:scale-[1.01] transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-emerald-400 hover:bg-zinc-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700 shadow-sm hover:bg-emerald-100'}`}
+                        className={`text-[11px] px-3 py-2.5 rounded-xl border font-medium block hover:scale-[1.01] transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-emerald-400 hover:bg-zinc-700' : 'bg-slate-50 border-slate-200 text-br-blue shadow-sm hover:bg-slate-100'}`}
                       >
                         <span className="font-bold block truncate">{source.title || 'Sumber Web'}</span>
                         <span className={`text-[9px] block truncate mt-0.5 ${theme === 'dark' ? 'text-zinc-500' : 'text-emerald-600/60'}`}>{source.url}</span>
@@ -134,9 +134,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           <div className="flex justify-center animate-fade-in">
             <div className={`rounded-2xl px-5 py-3 flex items-center space-x-3 shadow-lg ${theme === 'dark' ? 'bg-zinc-900 border border-zinc-800' : 'bg-white border-slate-100'}`}>
               <div className="flex gap-1">
-                <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce"></div>
-                <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                <div className="w-1 h-1 bg-br-orange rounded-full animate-bounce"></div>
+                <div className="w-1 h-1 bg-br-orange rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                <div className="w-1 h-1 bg-br-orange rounded-full animate-bounce [animation-delay:0.4s]"></div>
               </div>
               <span className="text-[9px] text-zinc-500 font-black uppercase tracking-[0.2em]">Mengkaji...</span>
             </div>
@@ -149,14 +149,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         <div className="max-w-4xl mx-auto space-y-4">
           <div className="flex justify-center">
             <div className={`p-1 rounded-full flex items-center border shadow-sm ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-200'}`}>
-              <button onClick={() => setVoiceLang('en-US')} className={`px-4 md:px-6 py-1 text-[9px] md:text-[10px] font-black rounded-full transition-all ${voiceLang === 'en-US' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400'}`}>ENGLISH</button>
-              <button onClick={() => setVoiceLang('ms-MY')} className={`px-4 md:px-6 py-1 text-[9px] md:text-[10px] font-black rounded-full transition-all ${voiceLang === 'ms-MY' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400'}`}>MALAY</button>
+              <button onClick={() => setVoiceLang('en-US')} className={`px-4 md:px-6 py-1 text-[9px] md:text-[10px] font-black rounded-full transition-all ${voiceLang === 'en-US' ? 'bg-br-blue text-white shadow-md' : 'text-slate-400'}`}>ENGLISH</button>
+              <button onClick={() => setVoiceLang('ms-MY')} className={`px-4 md:px-6 py-1 text-[9px] md:text-[10px] font-black rounded-full transition-all ${voiceLang === 'ms-MY' ? 'bg-br-blue text-white shadow-md' : 'text-slate-400'}`}>MALAY</button>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="relative flex items-center group">
             <div className="absolute left-3 z-10">
-              <button type="button" onClick={toggleVoiceInput} className={`p-2 rounded-xl transition-all ${isListening ? 'bg-red-500 text-white animate-pulse' : theme === 'dark' ? 'text-zinc-500 hover:text-indigo-400' : 'text-slate-400 hover:text-indigo-600'}`}>
+              <button type="button" onClick={toggleVoiceInput} className={`p-2 rounded-xl transition-all ${isListening ? 'bg-red-500 text-white animate-pulse' : theme === 'dark' ? 'text-zinc-500 hover:text-br-blue' : 'text-slate-400 hover:text-br-blue'}`}>
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
               </button>
             </div>
@@ -166,14 +166,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Tanya soalan rujukan Syariah..."
               className={`w-full pl-12 md:pl-14 pr-14 md:pr-16 py-3 md:py-4 rounded-2xl border outline-none transition-all text-sm ${theme === 'dark'
-                ? 'bg-zinc-900 border-zinc-800 text-white placeholder-zinc-600 focus:border-indigo-500'
-                : 'bg-white border-slate-200 text-slate-800 placeholder-slate-400 focus:border-indigo-600 shadow-sm'
+                ? 'bg-zinc-900 border-zinc-800 text-white placeholder-zinc-600 focus:border-br-blue'
+                : 'bg-white border-slate-200 text-slate-800 placeholder-slate-400 focus:border-br-blue shadow-sm'
                 }`}
             />
             <button
               type="submit"
               disabled={!inputText.trim()}
-              className="absolute right-2 p-2 md:p-2.5 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-500 active:scale-95 transition-all disabled:opacity-50"
+              className="absolute right-2 p-2 md:p-2.5 bg-br-blue text-white rounded-xl shadow-lg hover:bg-br-blue/80 active:scale-95 transition-all disabled:opacity-50"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
             </button>
