@@ -22,10 +22,10 @@ export const searchPDFsStream = async function* (
   const sourceUrls = remoteSources.map(s => s.url).join(', ');
   const coreKnowledge = KNOWLEDGE_BASE.map(kb => `[ID:${kb.id}] ${kb.name}: ${kb.content}`).join('\n\n');
 
+  const kbUrls = KNOWLEDGE_BASE.map(kb => kb.pdfUrl).filter(Boolean).join(', ');
+  const sourceUrlsList = [kbUrls, ...remoteSources.map(s => s.url)].filter(Boolean).join(', ');
   const pdfNames = validPdfs.map(d => d.name).join(', ') || 'Tiada PDF';
-  const sourceUrlsList = remoteSources.map(s => s.url).join(', ');
 
-  // OPTIMIZED: Prioritize PDFs, fallback to Knowledge Base and Web sources automatically
   const systemInstruction = `
 Anda Al-Marji, pakar Kewangan Islam. SUMBER SAHAJA:
 1. PDF: ${pdfNames} (UTAMA - cari dalam fail ini dahulu)
@@ -37,6 +37,7 @@ ARAHAN:
 - Jangan guna pengetahuan am atau sumber web lain di luar senarai.
 - Jika maklumat tiada dalam SEMUA sumber di atas, jawab: "Minta maaf, sumber yang anda cari itu tidak ada di dalam arkib kami."
 - WAJIB pulangkan JSON: {"answer":"...", "citations":[{"docId":"...", "docName":"...", "page":1, "snippet":"..."}], "searchSources":[{"title":"...", "url":"..."}]}
+- PENTING: Ruangan "url" dalam searchSources MESTI menggunakan URL penuh (absolute URL) bermula dengan https:// dari senarai Deep Crawl Web di atas SAHAJA. JANGAN REKA URL SENDIRI.
   `.trim();
 
   try {

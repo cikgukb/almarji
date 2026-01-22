@@ -112,18 +112,25 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 <div className={`mt-5 pt-4 border-t space-y-3 ${theme === 'dark' ? 'border-zinc-800' : 'border-slate-100'}`}>
                   <p className="text-[9px] font-black text-emerald-500 uppercase tracking-[0.2em]">🌐 Sumber Web (Crawled)</p>
                   <div className="flex flex-col gap-2">
-                    {msg.searchSources.map((source, idx) => (
-                      <a
-                        key={idx}
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`text-[11px] px-3 py-2.5 rounded-xl border font-medium block hover:scale-[1.01] transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-emerald-400 hover:bg-zinc-700' : 'bg-slate-50 border-slate-200 text-br-blue shadow-sm hover:bg-slate-100'}`}
-                      >
-                        <span className="font-bold block truncate">{source.title || 'Sumber Web'}</span>
-                        <span className={`text-[9px] block truncate mt-0.5 ${theme === 'dark' ? 'text-zinc-500' : 'text-emerald-600/60'}`}>{source.url}</span>
-                      </a>
-                    ))}
+                    {msg.searchSources.map((source, idx) => {
+                      // Sanitasi URL: Pastikan ia bermula dengan http/https untuk elak 404 di domain sendiri
+                      const safeUrl = (source.url && (source.url.startsWith('http://') || source.url.startsWith('https://')))
+                        ? source.url
+                        : `https://www.google.com/search?q=${encodeURIComponent(source.url || source.title || 'Syariah')}`;
+
+                      return (
+                        <a
+                          key={idx}
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`text-[11px] px-3 py-2.5 rounded-xl border font-medium block hover:scale-[1.01] transition-all ${theme === 'dark' ? 'bg-zinc-800 border-zinc-700 text-emerald-400 hover:bg-zinc-700' : 'bg-slate-50 border-slate-200 text-br-blue shadow-sm hover:bg-slate-100'}`}
+                        >
+                          <span className="font-bold block truncate">{source.title || 'Sumber Web'}</span>
+                          <span className={`text-[9px] block truncate mt-0.5 ${theme === 'dark' ? 'text-zinc-500' : 'text-emerald-600/60'}`}>{safeUrl}</span>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
               )}
