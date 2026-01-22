@@ -1,4 +1,3 @@
-
 {
   "name": "al-marji",
   "private": true,
@@ -10,11 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
     "@google/genai": "^1.37.0",
+    "@vercel/analytics": "^1.5.0",
+    "@vercel/speed-insights": "^1.3.1",
     "pdfjs-dist": "4.10.38",
-    "@vercel/analytics": "^1.5.0"
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
