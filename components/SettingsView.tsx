@@ -7,6 +7,7 @@ interface SettingsViewProps {
   remoteSources: RemoteSource[];
   theme: ThemeMode;
   onThemeToggle: () => void;
+  onRefreshSync: () => Promise<void>;
   onUpload: (files: File[], category: DocCategory) => void;
   onAddRemote: (url: string) => void;
   onRemoveDoc: (id: string) => void;
@@ -19,6 +20,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   remoteSources,
   theme,
   onThemeToggle,
+  onRefreshSync,
   onUpload,
   onAddRemote,
   onRemoveDoc,
@@ -137,7 +139,16 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
           {/* Official Documents Sync Status */}
           <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Status Dokumen Rasmi</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Status Dokumen Rasmi</p>
+              <button
+                onClick={() => onRefreshSync()}
+                className="text-[9px] font-black text-br-blue flex items-center gap-1 hover:underline active:scale-95 transition-all"
+              >
+                <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                SEMAK SEMULA
+              </button>
+            </div>
             <div className="space-y-3">
               {coreDocuments.map(core => {
                 const noise = new Set(['and', 'with', 'the', 'for', 'from', 'requirements', 'practices', 'optional', 'bank', 'negara', 'malaysia', 'bnm', 'standard', 'standards']);

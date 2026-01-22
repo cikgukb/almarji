@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import ChatInterface from './components/ChatInterface';
 import PDFPreview from './components/PDFPreview';
 import SettingsView from './components/SettingsView';
@@ -71,54 +71,69 @@ const App: React.FC = () => {
     }).catch(console.error);
 
     // Auto-load Core PDFs from public folder
-    const autoLoadCorePDFs = async () => {
-      const loadedDocs: PDFDocument[] = [];
-      for (const kb of KNOWLEDGE_BASE) {
-        try {
-          const response = await fetch(`/pdfs/${kb.id}.pdf`);
-          if (!response.ok) continue;
-
-          // Strict validation: check content-type and size
-          const contentType = response.headers.get('content-type');
-          const contentLength = response.headers.get('content-length');
-
-          if (!contentType?.includes('application/pdf')) {
-            console.warn(`Skipping ${kb.id}: Not a PDF (${contentType})`);
-            continue;
-          }
-
-          // If content length is very small (e.g. < 5KB), it's likely a redirect or error page
-          if (contentLength && parseInt(contentLength) < 5000) {
-            console.warn(`Skipping ${kb.id}: File too small (${contentLength} bytes)`);
-            continue;
-          }
-
-          const blob = await response.blob();
-          if (blob.size < 5000) continue; // Final check on blob size
-
-          const reader = new FileReader();
-          const base64 = await new Promise<string>((resolve) => {
-            reader.onload = () => resolve((reader.result as string).split(',')[1]);
-            reader.readAsDataURL(blob);
-          });
-          loadedDocs.push({
-            id: kb.id,
-            name: kb.name,
-            category: 'Policy',
-            base64,
-            url: `/pdfs/${kb.id}.pdf`
-          });
-        } catch (e) { }
-      }
-      if (loadedDocs.length > 0) {
-        setDocuments(prev => {
-          const existingIds = new Set(prev.map(d => d.id));
-          const newDocs = loadedDocs.filter(d => !existingIds.has(d.id));
-          return [...prev, ...newDocs];
-        });
-      }
-    };
     autoLoadCorePDFs();
+  }, [autoLoadCorePDFs]);
+
+  const autoLoadCorePDFs = useCallback(async () => {
+    console.log("Memulakan penyelarasan PDF rasmi...");
+    const loadedDocs: PDFDocument[] = [];
+    for (const kb of KNOWLEDGE_BASE) {
+      try {
+        const response = await fetch(`/pdfs/${kb.id}.pdf`);
+        if (!response.ok) {
+          console.warn(`Gagal memuat turun ${kb.id}.pdf: Status ${response.status}`);
+          continue;
+        }
+
+        // Flexi validation: check content-type or filename
+        const contentType = response.headers.get('content-type');
+        const isPdf = contentType?.includes('application/pdf') || contentType?.includes('application/octet-stream');
+
+        if (!isPdf) {
+          console.warn(`Langkau ${kb.id}: Jenis kandungan tidak sah (${contentType})`);
+          continue;
+        }
+
+        const blob = await response.blob();
+        if (blob.size < 1000) {
+          console.warn(`Langkau ${kb.id}: Fail terlalu kecil (${blob.size} bytes)`);
+          continue;
+        }
+
+        const reader = new FileReader();
+        const base64 = await new Promise<string>((resolve) => {
+          reader.onload = () => resolve((reader.result as string).split(',')[1]);
+          reader.readAsDataURL(blob);
+        });
+
+        loadedDocs.push({
+          id: kb.id,
+          name: kb.name,
+          category: 'Policy',
+          base64,
+          url: `/pdfs/${kb.id}.pdf`
+        });
+        console.log(`Berjaya memuat naik: ${kb.id}`);
+      } catch (e: any) {
+        console.error(`Ralat semasa memproses ${kb.id}:`, e.message);
+      }
+    }
+
+    if (loadedDocs.length > 0) {
+      setDocuments(prev => {
+        const existingIds = new Set(prev.map(d => d.id));
+        const newDocs = loadedDocs.filter(d => !existingIds.has(d.id));
+        if (newDocs.length === 0) {
+          // If all already exist, maybe update their base64 if it was empty
+          return prev.map(d => {
+            const fresh = loadedDocs.find(ld => ld.id === d.id);
+            if (fresh && (!d.base64 || d.base64.length < 10)) return fresh;
+            return d;
+          });
+        }
+        return [...prev, ...newDocs];
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -225,6 +240,7 @@ const App: React.FC = () => {
             remoteSources={remoteSources}
             theme={theme}
             onThemeToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')}
+            onRefreshSync={autoLoadCorePDFs}
             onUpload={(files, cat) => {
               files.forEach(file => {
                 const reader = new FileReader();
