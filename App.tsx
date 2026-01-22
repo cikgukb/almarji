@@ -63,6 +63,38 @@ const App: React.FC = () => {
 
     // Load documents from IndexedDB
     getAllDocuments().then(setDocuments).catch(console.error);
+
+    // Auto-load Core PDFs from public folder
+    const autoLoadCorePDFs = async () => {
+      const loadedDocs: PDFDocument[] = [];
+      for (const kb of KNOWLEDGE_BASE) {
+        try {
+          const response = await fetch(`/pdfs/${kb.id}.pdf`);
+          if (!response.ok) continue;
+          const blob = await response.blob();
+          const reader = new FileReader();
+          const base64 = await new Promise<string>((resolve) => {
+            reader.onload = () => resolve((reader.result as string).split(',')[1]);
+            reader.readAsDataURL(blob);
+          });
+          loadedDocs.push({
+            id: kb.id,
+            name: kb.name,
+            category: 'Policy',
+            base64,
+            url: `/pdfs/${kb.id}.pdf`
+          });
+        } catch (e) { }
+      }
+      if (loadedDocs.length > 0) {
+        setDocuments(prev => {
+          const existingIds = new Set(prev.map(d => d.id));
+          const newDocs = loadedDocs.filter(d => !existingIds.has(d.id));
+          return [...prev, ...newDocs];
+        });
+      }
+    };
+    autoLoadCorePDFs();
   }, []);
 
   useEffect(() => {

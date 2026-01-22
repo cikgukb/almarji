@@ -25,16 +25,18 @@ export const searchPDFsStream = async function* (
   const pdfNames = validPdfs.map(d => d.name).join(', ') || 'Tiada PDF';
   const sourceUrlsList = remoteSources.map(s => s.url).join(', ');
 
-  // OPTIMIZED: Shorter, more direct system instruction for faster processing
+  // OPTIMIZED: Prioritize PDFs, fallback to Knowledge Base and Web sources automatically
   const systemInstruction = `
 Anda Al-Marji, pakar Kewangan Islam. SUMBER SAHAJA:
-1. PDF: ${pdfNames}
-2. Knowledge Base: ${coreKnowledge}
-3. Jika perlu rujuk web, nyatakan URL dari senarai ini: ${sourceUrlsList}
+1. PDF: ${pdfNames} (UTAMA - cari dalam fail ini dahulu)
+2. Knowledge Base: ${coreKnowledge} (Guna jika maklumat tiada dalam fail PDF)
+3. Deep Crawl Web: ${sourceUrlsList} (Guna jika maklumat tiada dalam PDF atau Knowledge Base)
 
-LARANGAN: Jangan guna pengetahuan sendiri/web lain.
-TIADA JAWAPAN: "Minta maaf, sumber tidak ada dalam arkib."
-WAJIB: Pulangkan JSON dengan format: {"answer":"...", "citations":[{"docId":"...", "docName":"...", "page":1, "snippet":"..."}], "searchSources":[{"title":"...", "url":"..."}]}
+ARAHAN: 
+- Utamakan carian dalam fail PDF. Jika soalan tiada dlm PDF, rujuk Knowledge Base atau senarai Deep Crawl Web secara automatik tanpa perlu bertanya.
+- Jangan guna pengetahuan am atau sumber web lain di luar senarai.
+- Jika maklumat tiada dalam SEMUA sumber di atas, jawab: "Minta maaf, sumber yang anda cari itu tidak ada di dalam arkib kami."
+- WAJIB pulangkan JSON: {"answer":"...", "citations":[{"docId":"...", "docName":"...", "page":1, "snippet":"..."}], "searchSources":[{"title":"...", "url":"..."}]}
   `.trim();
 
   try {
