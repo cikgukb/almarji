@@ -35,7 +35,7 @@ const PDFPreview: React.FC<PDFPreviewProps> = ({ doc, page, snippet, onClose }) 
 
   const [hColor, setHColor] = useState('255, 255, 0');
   const [hOpacity, setHOpacity] = useState(0.35);
-  const [showSettings, setShowSettings] = useState(false);
+  const [hOpacity, setHOpacity] = useState(0.35);
 
   const [zoom, setZoom] = useState(0.29);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -227,15 +227,16 @@ const PDFPreview: React.FC<PDFPreviewProps> = ({ doc, page, snippet, onClose }) 
 
   return (
     <div className="h-full flex flex-col bg-slate-100 shadow-2xl overflow-hidden select-none relative animate-fade-in">
-      <div className="px-4 py-3 bg-indigo-900 text-white flex items-center justify-between shrink-0 z-20">
-        <div className="flex items-center space-x-3 truncate flex-1 mr-2">
-          <button onClick={onClose} className="p-1.5 bg-indigo-800 rounded-lg mr-1 shadow-sm"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg></button>
-          <div className="overflow-hidden">
-            <h3 className="text-xs font-bold truncate leading-tight">{doc.name}</h3>
-            <p className="text-[10px] text-indigo-300">m/s {internalPage} dari {totalPages || '...'}</p>
-          </div>
+      <div className="px-4 py-3 bg-indigo-900 text-white flex items-center shrink-0 z-20 h-14 relative">
+        <button onClick={onClose} className="absolute left-4 p-1.5 bg-indigo-800 rounded-lg shadow-sm z-30 transition-all active:scale-90 flex items-center justify-center">
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <div className="flex-1 text-center px-12 overflow-hidden">
+          <h3 className="text-xs font-bold truncate leading-tight uppercase tracking-wider">{doc.name}</h3>
+          <p className="text-[10px] text-indigo-300 font-medium">m/s {internalPage} dari {totalPages || '...'}</p>
         </div>
-        <button onClick={() => setShowSettings(!showSettings)} className={`p-2 rounded-lg transition-colors ${showSettings ? 'bg-indigo-700' : 'text-indigo-200'}`}><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg></button>
       </div>
 
       <div ref={containerRef} className={`flex-1 bg-slate-200 relative overflow-hidden flex items-center justify-center cursor-${isDragging ? 'grabbing' : 'grab'}`} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={() => setIsDragging(false)} onTouchStart={handleMouseDown} onTouchMove={handleMouseMove} onTouchEnd={() => setIsDragging(false)}>
