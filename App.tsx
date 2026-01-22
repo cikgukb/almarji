@@ -61,8 +61,14 @@ const App: React.FC = () => {
       setRemoteSources(merged);
     }
 
-    // Load documents from IndexedDB
-    getAllDocuments().then(setDocuments).catch(console.error);
+    // Load documents from IndexedDB - FIXED: Use functional update to avoid overwriting auto-loaded docs
+    getAllDocuments().then(dbDocs => {
+      setDocuments(prev => {
+        const existingIds = new Set(prev.map(d => d.id));
+        const uniqueDbDocs = dbDocs.filter(d => !existingIds.has(d.id));
+        return [...prev, ...uniqueDbDocs];
+      });
+    }).catch(console.error);
 
     // Auto-load Core PDFs from public folder
     const autoLoadCorePDFs = async () => {
