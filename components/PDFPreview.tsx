@@ -35,7 +35,6 @@ const PDFPreview: React.FC<PDFPreviewProps> = ({ doc, page, snippet, onClose }) 
 
   const [hColor, setHColor] = useState('255, 255, 0');
   const [hOpacity, setHOpacity] = useState(0.35);
-  const [hOpacity, setHOpacity] = useState(0.35);
 
   const [zoom, setZoom] = useState(0.29);
   const [offset, setOffset] = useState({ x: 0, y: 0 });

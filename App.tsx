@@ -50,30 +50,6 @@ const App: React.FC = () => {
     setCurrentTab('home');
   };
 
-  useEffect(() => {
-    const savedSources = localStorage.getItem('al-marji-sources');
-    if (savedSources) {
-      const parsed = JSON.parse(savedSources);
-      const merged = [...OFFICIAL_REMOTE_SOURCES];
-      parsed.forEach((ps: RemoteSource) => {
-        if (!merged.find(m => m.url === ps.url)) merged.push(ps);
-      });
-      setRemoteSources(merged);
-    }
-
-    // Load documents from IndexedDB - FIXED: Use functional update to avoid overwriting auto-loaded docs
-    getAllDocuments().then(dbDocs => {
-      setDocuments(prev => {
-        const existingIds = new Set(prev.map(d => d.id));
-        const uniqueDbDocs = dbDocs.filter(d => !existingIds.has(d.id));
-        return [...prev, ...uniqueDbDocs];
-      });
-    }).catch(console.error);
-
-    // Auto-load Core PDFs from public folder
-    autoLoadCorePDFs();
-  }, [autoLoadCorePDFs]);
-
   const autoLoadCorePDFs = useCallback(async () => {
     console.log("Memulakan penyelarasan PDF rasmi...");
     const loadedDocs: PDFDocument[] = [];
@@ -135,6 +111,30 @@ const App: React.FC = () => {
       });
     }
   }, []);
+
+  useEffect(() => {
+    const savedSources = localStorage.getItem('al-marji-sources');
+    if (savedSources) {
+      const parsed = JSON.parse(savedSources);
+      const merged = [...OFFICIAL_REMOTE_SOURCES];
+      parsed.forEach((ps: RemoteSource) => {
+        if (!merged.find(m => m.url === ps.url)) merged.push(ps);
+      });
+      setRemoteSources(merged);
+    }
+
+    // Load documents from IndexedDB - FIXED: Use functional update to avoid overwriting auto-loaded docs
+    getAllDocuments().then(dbDocs => {
+      setDocuments(prev => {
+        const existingIds = new Set(prev.map(d => d.id));
+        const uniqueDbDocs = dbDocs.filter(d => !existingIds.has(d.id));
+        return [...prev, ...uniqueDbDocs];
+      });
+    }).catch(console.error);
+
+    // Auto-load Core PDFs from public folder
+    autoLoadCorePDFs();
+  }, [autoLoadCorePDFs]);
 
   useEffect(() => {
     localStorage.setItem('al-marji-sources', JSON.stringify(remoteSources));
