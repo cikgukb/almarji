@@ -236,7 +236,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
       <div className="text-center py-10 opacity-20">
         <p className="text-[10px] font-black uppercase tracking-[0.5em]">Al-Marji Hub v3.5</p>
-        <p className="text-[8px] font-bold mt-1 uppercase tracking-[0.2em]">Kemaskini Terakhir: 22 Jan 2026, 11:08 AM</p>
+        <p className="text-[8px] font-bold mt-1 uppercase tracking-[0.2em]">Kemaskini Terakhir: 22 Jan 2026, 11:55 AM</p>
       </div>
     </div>
   );
