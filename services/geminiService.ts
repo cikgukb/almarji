@@ -89,6 +89,23 @@ ARAHAN:
       }
     }
   } catch (error: any) {
+    const errorMsg = error.message || "";
+    // If the error is specifically about PDF pages, retry immediately without PDFs
+    if (errorMsg.includes("no pages") || errorMsg.includes("INVALID_ARGUMENT")) {
+      console.warn("Retrying search without PDF documents due to loading error...");
+      const retryStream = await ai.models.generateContentStream({
+        model: 'gemini-2.0-flash',
+        contents: [{ parts: [{ text: query }] }],
+        config: {
+          systemInstruction: systemInstruction + "\n\nNOTA: Fail PDF asal tidak dapat dibaca, sila gunakan Knowledge Base sahaj.",
+          responseMimeType: "application/json"
+        }
+      });
+      for await (const chunk of retryStream) {
+        if (chunk.text) yield chunk.text;
+      }
+      return;
+    }
     console.error("Fast Search Error:", error);
     throw new Error(error.message || "Ralat semasa menghubungi AI.");
   }

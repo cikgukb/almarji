@@ -77,7 +77,25 @@ const App: React.FC = () => {
         try {
           const response = await fetch(`/pdfs/${kb.id}.pdf`);
           if (!response.ok) continue;
+
+          // Strict validation: check content-type and size
+          const contentType = response.headers.get('content-type');
+          const contentLength = response.headers.get('content-length');
+
+          if (!contentType?.includes('application/pdf')) {
+            console.warn(`Skipping ${kb.id}: Not a PDF (${contentType})`);
+            continue;
+          }
+
+          // If content length is very small (e.g. < 5KB), it's likely a redirect or error page
+          if (contentLength && parseInt(contentLength) < 5000) {
+            console.warn(`Skipping ${kb.id}: File too small (${contentLength} bytes)`);
+            continue;
+          }
+
           const blob = await response.blob();
+          if (blob.size < 5000) continue; // Final check on blob size
+
           const reader = new FileReader();
           const base64 = await new Promise<string>((resolve) => {
             reader.onload = () => resolve((reader.result as string).split(',')[1]);
