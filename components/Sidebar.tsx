@@ -14,12 +14,12 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange, theme }) => {
 
             {/* Branding Area */}
             <div className="p-6 md:p-8 flex items-center justify-center md:justify-start">
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-br-blue to-br-orange rounded-2xl flex items-center justify-center text-white shadow-lg shrink-0">
-                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg shrink-0 overflow-hidden border border-slate-100">
+                    <img src="/logo.jpg" alt="Al-Marji Logo" className="w-full h-full object-cover" />
                 </div>
                 <div className="hidden md:block ml-4 animate-fade-in">
                     <h1 className={`font-black text-xl tracking-tighter ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>AL-MARJI</h1>
-                    <p className="text-[10px] font-bold text-br-orange uppercase tracking-widest">Rujukan Syariah</p>
+                    <p className="text-[10px] font-bold text-br-orange uppercase tracking-widest">Rujukan Kewangan Islam</p>
                 </div>
             </div>
 

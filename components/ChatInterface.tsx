@@ -67,18 +67,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         {messages.length === 1 && (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-8 py-10 animate-fade-in">
             <div className="relative">
-              <div className="w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-br-blue to-br-orange rounded-[2rem] md:rounded-[2.5rem] flex items-center justify-center text-white shadow-2xl">
-                <svg className="w-8 h-8 md:w-10 md:h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
+              <div className="w-20 h-20 md:w-24 md:h-24 bg-white rounded-[2rem] md:rounded-[2.5rem] flex items-center justify-center shadow-2xl overflow-hidden border-2 border-slate-100">
+                <img src="/logo.jpg" alt="Al-Marji Logo" className="w-full h-full object-cover" />
               </div>
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-br-orange rounded-full border-4 border-white dark:border-zinc-950 flex items-center justify-center">
-                <span className="text-[8px] font-black text-white">ع</span>
-              </div>
+
             </div>
             <div>
-              <h2 className={`text-2xl md:text-3xl font-black tracking-tighter ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>Al-Marji Search AI</h2>
-              <p className={`mt-2 max-w-[240px] md:max-w-xs mx-auto text-xs md:text-sm font-medium ${theme === 'dark' ? 'text-zinc-500' : 'text-br-blue'}`}>Rujukan Kewangan Islam | PDF & Deep Web Crawling</p>
+              <h2 className={`text-2xl md:text-3xl font-black tracking-tighter ${theme === 'dark' ? 'text-white' : 'text-slate-800'}`}>Al-Marji Rujukan Kewangan Islam</h2>
+              <p className={`mt-2 max-w-[240px] md:max-w-xs mx-auto text-xs md:text-sm font-medium ${theme === 'dark' ? 'text-zinc-500' : 'text-br-blue'}`}>Instalasi Pintar Syariah</p>
             </div>
           </div>
         )}

@@ -88,7 +88,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
           !showLoginForm ? (
             <button
               onClick={() => setShowLoginForm(true)}
-              className={`w-full py-4 rounded-[2rem] font-bold shadow-xl active:scale-95 transition-all flex items-center justify-center gap-3 ${theme === 'dark' ? 'bg-zinc-800 text-white border border-zinc-700' : 'bg-white text-indigo-600 border border-slate-200 shadow-slate-100'}`}
+              className={`w-full py-4 rounded-[2rem] font-bold shadow-xl active:scale-95 transition-all flex items-center justify-center gap-3 ${theme === 'dark' ? 'bg-zinc-800 text-white border border-zinc-700' : 'bg-white text-br-blue border border-slate-200 shadow-slate-100'}`}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
               Log Masuk Admin
@@ -235,7 +235,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
       )}
 
       <div className="text-center py-10 opacity-20">
-        <p className="text-[10px] font-black uppercase tracking-[0.5em]">Al-Marji Hub v3.5</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.5em]">Al-Marji Rujukan Kewangan Islam</p>
         <p className="text-[8px] font-bold mt-1 uppercase tracking-[0.2em]">Kemaskini Terakhir: 22 Jan 2026, 11:55 AM</p>
       </div>
     </div>
