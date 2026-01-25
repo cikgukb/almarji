@@ -6,7 +6,8 @@ import { KNOWLEDGE_BASE } from "../knowledgeBase";
 export const searchPDFsStream = async function* (
   query: string,
   documents: PDFDocument[],
-  remoteSources: RemoteSource[]
+  remoteSources: RemoteSource[],
+  history: ChatMessage[] = []
 ) {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey || apiKey === "undefined") throw new Error("Kunci API (VITE_GEMINI_API_KEY) tidak dijumpai dalam persekitaran Vercel.");
@@ -40,15 +41,24 @@ ARAHAN:
 - PENTING: Ruangan "url" dalam searchSources MESTI menggunakan URL penuh (absolute URL) bermula dengan https:// dari senarai Deep Crawl Web di atas SAHAJA. JANGAN REKA URL SENDIRI.
   `.trim();
 
+  // Convert history to Gemini format
+  const chatHistory = history.map(msg => ({
+    role: msg.role === 'user' ? 'user' : 'model',
+    parts: [{ text: msg.content }]
+  }));
+
   try {
     const responseStream = await ai.models.generateContentStream({
-      model: 'gemini-2.0-flash',
-      contents: [{
-        parts: [
-          ...documentParts,
-          { text: query }
-        ]
-      }],
+      model: 'gemini-3-flash-preview',
+      contents: [
+        ...chatHistory,
+        {
+          parts: [
+            ...documentParts,
+            { text: query }
+          ]
+        }
+      ],
       config: {
         systemInstruction,
         responseMimeType: "application/json",
@@ -95,8 +105,11 @@ ARAHAN:
     if (errorMsg.includes("no pages") || errorMsg.includes("INVALID_ARGUMENT")) {
       console.warn("Retrying search without PDF documents due to loading error...");
       const retryStream = await ai.models.generateContentStream({
-        model: 'gemini-2.0-flash',
-        contents: [{ parts: [{ text: query }] }],
+        model: 'gemini-3-flash-preview',
+        contents: [
+          ...chatHistory,
+          { parts: [{ text: query }] }
+        ],
         config: {
           systemInstruction: systemInstruction + "\n\nNOTA: Fail PDF asal tidak dapat dibaca, sila gunakan Knowledge Base sahaj.",
           responseMimeType: "application/json"
@@ -112,9 +125,9 @@ ARAHAN:
   }
 };
 
-export const searchPDFs = async (query: string, documents: PDFDocument[], remoteSources: RemoteSource[]): Promise<SearchResponse> => {
+export const searchPDFs = async (query: string, documents: PDFDocument[], remoteSources: RemoteSource[], history: ChatMessage[] = []): Promise<SearchResponse> => {
   let fullText = "";
-  for await (const chunk of searchPDFsStream(query, documents, remoteSources)) {
+  for await (const chunk of searchPDFsStream(query, documents, remoteSources, history)) {
     fullText += chunk;
   }
   try {

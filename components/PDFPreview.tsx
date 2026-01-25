@@ -226,15 +226,18 @@ const PDFPreview: React.FC<PDFPreviewProps> = ({ doc, page, snippet, onClose }) 
 
   return (
     <div className="h-full flex flex-col bg-slate-100 shadow-2xl overflow-hidden select-none relative animate-fade-in">
-      <div className="px-4 py-3 bg-indigo-900 text-white flex items-center shrink-0 z-20 h-14 relative">
-        <button onClick={onClose} className="absolute left-4 p-1.5 bg-indigo-800 rounded-lg shadow-sm z-30 transition-all active:scale-90 flex items-center justify-center">
+      <div className="px-4 py-3 bg-br-blue text-white flex items-center shrink-0 z-20 h-16 relative shadow-lg">
+        <button onClick={onClose} className="absolute left-4 p-2 bg-white/10 hover:bg-white/20 rounded-xl transition-all active:scale-90 flex items-center justify-center">
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
         </button>
-        <div className="flex-1 text-center px-12 overflow-hidden">
-          <h3 className="text-xs font-bold truncate leading-tight uppercase tracking-wider">{doc.name}</h3>
-          <p className="text-[10px] text-indigo-300 font-medium">m/s {internalPage} dari {totalPages || '...'}</p>
+        <div className="flex-1 text-center px-16 overflow-hidden">
+          <div className="flex items-center justify-center gap-2 mb-0.5">
+            <svg className="w-3.5 h-3.5 text-br-orange fill-br-orange" viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" /></svg>
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-br-orange">Verified Source</span>
+          </div>
+          <h3 className="text-[11px] font-black truncate leading-tight uppercase tracking-tight">{doc.name}</h3>
         </div>
       </div>
 
@@ -325,10 +328,21 @@ const PDFPreview: React.FC<PDFPreviewProps> = ({ doc, page, snippet, onClose }) 
         )}
       </div>
 
-      <div className="p-4 md:p-5 bg-white border-t border-slate-200 shrink-0 z-20 flex items-start space-x-3">
-        <div className="min-w-0 flex-1">
-          <h4 className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Kandungan Rujukan</h4>
-          <p className="text-xs md:text-sm text-slate-700 leading-relaxed italic">"...{snippet || 'Tiada petikan khusus.'}..."</p>
+      <div className="p-5 md:p-6 bg-white border-t border-slate-200 shrink-0 z-20">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 max-w-5xl mx-auto">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-br-orange"></span>
+              <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Petikan Terkait (m/s {internalPage})</h4>
+            </div>
+            <p className="text-xs md:text-sm text-slate-700 leading-relaxed italic font-medium line-clamp-2">"...{snippet || 'Tiada petikan khusus.'}..."</p>
+          </div>
+          <div className="flex gap-2">
+            <div className="px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-center min-w-[80px]">
+              <p className="text-[8px] font-bold text-slate-400 uppercase">Muka Surat</p>
+              <p className="text-xs font-black text-br-blue">{internalPage} / {totalPages}</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

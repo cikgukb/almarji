@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChatMessage, Citation, ThemeMode } from '../types';
+import { generateShariahReport } from '../services/reportService';
 
 interface ChatInterfaceProps {
   messages: ChatMessage[];
@@ -7,6 +8,7 @@ interface ChatInterfaceProps {
   onCitationClick: (citation: Citation) => void;
   isLoading: boolean;
   theme: ThemeMode;
+  onVerifyClick?: (msg: ChatMessage) => void;
 }
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({
@@ -14,7 +16,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   onSendMessage,
   onCitationClick,
   isLoading,
-  theme
+  theme,
+  onVerifyClick
 }) => {
   const [inputText, setInputText] = useState('');
   const [isListening, setIsListening] = useState(false);
@@ -100,6 +103,24 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                         m/s {cite.page} | {cite.docName}
                       </button>
                     ))}
+                    {onVerifyClick && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => onVerifyClick(msg)}
+                          className={`text-[9px] px-3 py-2 rounded-xl border-2 font-black uppercase tracking-widest flex items-center gap-1.5 transition-all active:scale-95 ${theme === 'dark' ? 'border-br-orange/30 text-br-orange hover:bg-br-orange/10' : 'border-br-orange/20 text-br-orange bg-br-orange/5 hover:bg-br-orange/10'}`}
+                        >
+                          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" /></svg>
+                          Verifikasi
+                        </button>
+                        <button
+                          onClick={() => generateShariahReport(msg)}
+                          className={`text-[9px] px-3 py-2 rounded-xl border-2 font-black uppercase tracking-widest flex items-center gap-1.5 transition-all active:scale-95 ${theme === 'dark' ? 'border-br-blue/30 text-br-blue hover:bg-br-blue/10' : 'border-br-blue/20 text-br-blue bg-br-blue/5 hover:bg-br-blue/10'}`}
+                        >
+                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                          Laporan
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

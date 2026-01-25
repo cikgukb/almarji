@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
 import { PDFDocument, DocCategory, RemoteSource, ThemeMode } from '../types';
+import { syncKnowledgeBase, getLastSyncTime } from '../services/syncService';
 
 interface SettingsViewProps {
   documents: PDFDocument[];
@@ -31,6 +31,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   const [isAdmin, setIsAdmin] = useState(false);
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [error, setError] = useState('');
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+  const [lastSync, setLastSync] = useState(getLastSyncTime());
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmitUrl = (e: React.FormEvent) => {
@@ -49,6 +52,20 @@ const SettingsView: React.FC<SettingsViewProps> = ({
       setPasswordInput('');
     } else {
       setError('Kata laluan salah.');
+    }
+  };
+
+  const handleDeepSync = async () => {
+    setIsSyncing(true);
+    setError('');
+    try {
+      await syncKnowledgeBase((msg) => setSyncMessage(msg));
+      setLastSync(getLastSyncTime());
+    } catch (e: any) {
+      setError('Ralat semasa penyelarasan: ' + e.message);
+    } finally {
+      setIsSyncing(false);
+      setSyncMessage('');
     }
   };
 
@@ -140,15 +157,28 @@ const SettingsView: React.FC<SettingsViewProps> = ({
           {/* Official Documents Sync Status */}
           <div className={`p-6 rounded-[2rem] border space-y-4 ${theme === 'dark' ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-slate-100 shadow-xl shadow-slate-100'}`}>
             <div className="flex items-center justify-between">
-              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Status Dokumen Rasmi</p>
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400">Penyelarasan Deep Crawler</p>
               <button
-                onClick={() => onRefreshSync()}
-                className="text-[9px] font-black text-br-blue flex items-center gap-1 hover:underline active:scale-95 transition-all"
+                onClick={handleDeepSync}
+                disabled={isSyncing}
+                className={`text-[9px] font-black flex items-center gap-1 hover:underline active:scale-95 transition-all ${isSyncing ? 'text-slate-400' : 'text-br-blue'}`}
               >
-                <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                SEMAK SEMULA
+                <svg className={`w-2.5 h-2.5 ${isSyncing ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                {isSyncing ? 'SEDANG CRAWLING...' : 'SYNC SEKARANG'}
               </button>
             </div>
+
+            {isSyncing && (
+              <div className="bg-br-blue/5 border border-br-blue/10 rounded-xl p-3 animate-pulse">
+                <p className="text-[10px] font-bold text-br-blue flex items-center gap-2">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-br-blue opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-br-blue"></span>
+                  </span>
+                  {syncMessage}
+                </p>
+              </div>
+            )}
             <div className="space-y-3">
               {coreDocuments.map(core => {
                 const noise = new Set(['and', 'with', 'the', 'for', 'from', 'requirements', 'practices', 'optional', 'bank', 'negara', 'malaysia', 'bnm', 'standard', 'standards']);
@@ -234,9 +264,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         </section>
       )}
 
-      <div className="text-center py-10 opacity-20">
-        <p className="text-[10px] font-black uppercase tracking-[0.5em]">Al-Marji Rujukan Kewangan Islam</p>
-        <p className="text-[8px] font-bold mt-1 uppercase tracking-[0.2em]">Kemaskini Terakhir: 22 Jan 2026, 11:55 AM</p>
+      <div className="text-center py-10 opacity-30">
+        <p className="text-[10px] font-black uppercase tracking-[0.5em] text-br-blue">Al-Marji Rujukan Kewangan Islam</p>
+        <p className="text-[8px] font-bold mt-1 uppercase tracking-[0.2em]">
+          {lastSync > 0
+            ? `Kemaskini Terakhir: ${new Date(lastSync).toLocaleString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+            : 'Belum pernah diselaraskan'
+          }
+        </p>
       </div>
     </div>
   );

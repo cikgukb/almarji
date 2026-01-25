@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ChatInterface from './components/ChatInterface';
 import PDFPreview from './components/PDFPreview';
+import VerifierView from './components/VerifierView';
 import SettingsView from './components/SettingsView';
 import BottomNav from './components/BottomNav';
 import { PDFDocument, ChatMessage, Citation, RemoteSource, ThemeMode } from './types';
@@ -41,6 +42,7 @@ const App: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
+  const [showVerifierFor, setShowVerifierFor] = useState<ChatMessage | null>(null);
   const [lastQuery, setLastQuery] = useState("");
 
   // Function to reset chat and go to home
@@ -148,6 +150,9 @@ const App: React.FC = () => {
     const userMsgId = Date.now().toString();
     const assistantMsgId = (Date.now() + 1).toString();
 
+    // Get current history BEFORE adding the new user message
+    const history = messages.filter(m => m.id !== '1'); // Skip welcome message if you want a cleaner history
+
     setMessages(prev => [...prev, { id: userMsgId, role: 'user', content: text, timestamp: Date.now() }]);
     setIsLoading(true);
 
@@ -155,25 +160,51 @@ const App: React.FC = () => {
     setMessages(prev => [...prev, { id: assistantMsgId, role: 'assistant', content: "Sedang menganalisis pangkalan data...", timestamp: Date.now() }]);
 
     try {
-      const stream = searchPDFsStream(text, documents, remoteSources);
+      const stream = searchPDFsStream(text, documents, remoteSources, history);
       for await (const chunk of stream) {
         accumulatedResponse += chunk;
         try {
-          const safeJson = accumulatedResponse.trim().endsWith('}') ? accumulatedResponse : accumulatedResponse + '"}';
+          // Robust JSON partial parsing for streaming
+          let safeJson = accumulatedResponse.trim();
+
+          // Basic attempt to close JSON if it's incomplete
+          if (!safeJson.endsWith('}')) {
+            if (!safeJson.includes('"answer"')) {
+              // Not even started the answer field yet
+            } else if (safeJson.includes('"answer":"') && !safeJson.split('"answer":"')[1].includes('"')) {
+              // Inside the answer string
+              safeJson += '"}';
+            } else {
+              safeJson += '"}';
+            }
+          }
+
           const partial = JSON.parse(safeJson);
           if (partial.answer) {
             setMessages(prev => prev.map(m => m.id === assistantMsgId ? { ...m, content: partial.answer } : m));
           }
-        } catch (e) { }
+        } catch (e) {
+          // If JSON parsing fails, we just wait for more chunks
+          // Optionally show raw text if it doesn't look like JSON at all
+          if (!accumulatedResponse.trim().startsWith('{')) {
+            setMessages(prev => prev.map(m => m.id === assistantMsgId ? { ...m, content: accumulatedResponse } : m));
+          }
+        }
       }
 
-      const finalResult = JSON.parse(accumulatedResponse);
-      setMessages(prev => prev.map(m => m.id === assistantMsgId ? {
-        ...m,
-        content: finalResult.answer,
-        citations: finalResult.citations,
-        searchSources: finalResult.searchSources
-      } : m));
+      // Final processing
+      try {
+        const finalResult = JSON.parse(accumulatedResponse);
+        setMessages(prev => prev.map(m => m.id === assistantMsgId ? {
+          ...m,
+          content: finalResult.answer,
+          citations: finalResult.citations,
+          searchSources: finalResult.searchSources
+        } : m));
+      } catch (e) {
+        // Fallback if final response isn't valid JSON (shouldn't happen with Gemini schema)
+        setMessages(prev => prev.map(m => m.id === assistantMsgId ? { ...m, content: accumulatedResponse } : m));
+      }
 
     } catch (error: any) {
       setMessages(prev => prev.map(m => m.id === assistantMsgId ? {
@@ -231,7 +262,14 @@ const App: React.FC = () => {
     <div className={`flex flex-col h-[100dvh] w-screen overflow-hidden transition-colors duration-300 ${theme === 'dark' ? 'bg-zinc-950 text-white' : 'bg-slate-50 text-slate-900'}`}>
       <main className="flex-1 relative overflow-hidden flex flex-col">
         {currentTab === 'home' && (
-          <ChatInterface messages={messages} onSendMessage={handleSendMessage} isLoading={isLoading} onCitationClick={setActiveCitation} theme={theme} />
+          <ChatInterface
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            isLoading={isLoading}
+            onCitationClick={setActiveCitation}
+            onVerifyClick={setShowVerifierFor}
+            theme={theme}
+          />
         )}
         {currentTab === 'settings' && (
           <SettingsView
@@ -280,6 +318,15 @@ const App: React.FC = () => {
             onClose={() => setActiveCitation(null)}
           />
         </div>
+      )}
+
+      {showVerifierFor && (
+        <VerifierView
+          answer={showVerifierFor.content}
+          citations={showVerifierFor.citations || []}
+          onClose={() => setShowVerifierFor(null)}
+          theme={theme}
+        />
       )}
     </div>
   );
