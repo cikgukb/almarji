@@ -1,3 +1,4 @@
+import React, { useState, useRef } from 'react';
 import { PDFDocument, DocCategory, RemoteSource, ThemeMode } from '../types';
 import { syncKnowledgeBase, getLastSyncTime } from '../services/syncService';
 

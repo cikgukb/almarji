@@ -1,6 +1,6 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { PDFDocument, RemoteSource, SearchResponse } from "../types";
+import { PDFDocument, RemoteSource, SearchResponse, ChatMessage } from "../types";
 import { KNOWLEDGE_BASE } from "../knowledgeBase";
 
 export const searchPDFsStream = async function* (
